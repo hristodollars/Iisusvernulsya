@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>💎 Криптокошелёк</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #0b0e14;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 500px;
+      width: 100%;
+      background: #151e26;
+      border-radius: 40px;
+      padding: 24px 20px 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 215, 0, 0.08);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 215, 0, 0.15);
+      transition: all 0.2s;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+    }
+
+    .header h1 {
+      color: #f0e6d0;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header h1 span {
+      background: #fbbf24;
+      color: #0b0e14;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 30px;
+    }
+
+    .balance-total {
+      background: #1f2a33;
+      padding: 10px 16px;
+      border-radius: 40px;
+      color: #f0e6d0;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid #2d3a45;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .balance-total i {
+      color: #fbbf24;
+      margin-right: 6px;
+    }
+
+    /* карточки валют */
+    .wallet-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 20px 0 10px;
+    }
+
+    .asset-card {
+      background: #1a2530;
+      border-radius: 28px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #2a3845;
+      transition: all 0.2s;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    .asset-card:hover {
+      border-color: #fbbf24;
+      background: #1f2c39;
+    }
+
+    .asset-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .asset-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      background: #283947;
+      color: #f0e6d0;
+      flex-shrink: 0;
+    }
+
+    .asset-icon.btc { background: #f7931a; color: #0b0e14; }
+    .asset-icon.sol { background: #9945ff; color: white; }
+    .asset-icon.usd { background: #2e7d32; color: white; }
+    .asset-icon.eur { background: #1a3a6b; color: white; }
+
+    .asset-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .asset-name {
+      font-weight: 600;
+      color: #e8dfd0;
+      font-size: 17px;
+      letter-spacing: 0.3px;
+    }
+
+    .asset-balance {
+      font-weight: 500;
+      color: #b6c8d9;
+      font-size: 16px;
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+      word-break: break-all;
+    }
+
+    .asset-balance span {
+      color: #fbbf24;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .btn-send {
+      background: #fbbf24;
+      border: none;
+      color: #0b0e14;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 8px rgba(251, 191, 36, 0.2);
+      border: 1px solid #fcd34d;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-send:hover {
+      background: #fcd34d;
+      transform: scale(1.02);
+      box-shadow: 0 6px 12px rgba(251, 191, 36, 0.3);
+    }
+
+    .btn-send:active {
+      transform: scale(0.96);
+    }
+
+    /* модалка */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #1b2631;
+      max-width: 400px;
+      width: 100%;
+      border-radius: 40px;
+      padding: 32px 24px 28px;
+      border: 1px solid #3d4b5a;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.7);
+      animation: slideUp 0.25s ease;
+    }
+
+    .modal-title {
+      color: #f0e6d0;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-sub {
+      color: #a0b8cc;
+      font-size: 15px;
+      margin-bottom: 22px;
+      border-left: 3px solid #fbbf24;
+      padding-left: 12px;
+    }
+
+    .modal-field {
+      margin-bottom: 18px;
+    }
+
+    .modal-field label {
+      display: block;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .modal-field input {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0f171f;
+      border: 1px solid #2d3d4b;
+      border-radius: 30px;
+      color: #f0e6d0;
+      font-size: 16px;
+      outline: none;
+      transition: 0.15s;
+    }
+
+    .modal-field input:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+    }
+
+    .modal-field input::placeholder {
+      color: #5f7486;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 14px 0;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 16px;
+      border: none;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-cancel {
+      background: #2b3b48;
+      color: #cbd5e1;
+    }
+
+    .btn-cancel:hover {
+      background: #3a4d5d;
+    }
+
+    .btn-confirm {
+      background: #fbbf24;
+      color: #0b0e14;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+    }
+
+    .btn-confirm:hover {
+      background: #fcd34d;
+      transform: scale(1.02);
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2a33;
+      backdrop-filter: blur(10px);
+      padding: 14px 28px;
+      border-radius: 60px;
+      border: 1px solid #3d4b5a;
+      color: #f0e6d0;
+      font-weight: 500;
+      font-size: 15px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .toast.success { border-color: #4ade80; color: #bbf7d0; }
+    .toast.error { border-color: #f87171; color: #fecaca; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      text-align: center;
+      color: #5f7486;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      border-top: 1px solid #1f2a33;
+      padding-top: 18px;
+    }
+
+    .footer-note i {
+      color: #fbbf24;
+    }
+
+    @media (max-width: 480px) {
+      .app { padding: 16px; }
+      .asset-card { padding: 14px 16px; flex-wrap: wrap; gap: 8px; }
+      .asset-left { gap: 10px; }
+      .asset-balance { font-size: 14px; }
+      .btn-send { padding: 8px 14px; font-size: 13px; }
+      .modal { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>💼 Кошелёк <span>PRO</span></h1>
+    <div class="balance-total">
+      <i>✦</i> Total
+    </div>
+  </div>
+
+  <!-- Карточки валют -->
+  <div class="wallet-grid" id="walletGrid">
+    <!-- BTC -->
+    <div class="asset-card" data-asset="btc">
+      <div class="asset-left">
+        <div class="asset-icon btc">₿</div>
+        <div class="asset-info">
+          <div class="asset-name">Bitcoin</div>
+          <div class="asset-balance"><span id="btcBalance">100000</span> BTC</div>
+        </div>
+      </div>
+      <button class="btn-send" data-asset="btc">⟳ Перевод</button>
+    </div>
+
+    <!-- SOL -->
+    <div class="asset-card" data-asset="sol">
+      <div class="asset-left">
+        <div class="asset-icon sol">◎</div>
+        <div class="asset-info">
+          <div class="asset-name">Solana</div>
+          <div class="asset-balance"><span id="solBalance">1000000</span> SOL</div>
+        </div>
+      </div>
+      <button class="btn-send" data-asset="sol">⟳ Перевод</button>
+    </div>
+
+    <!-- USD -->
+    <div class="asset-card" data-asset="usd">
+      <div class="asset-left">
+        <div class="asset-icon usd">$</div>
+        <div class="asset-info">
+          <div class="asset-name">USD</div>
+          <div class="asset-balance"><span id="usdBalance">1000000</span> USD</div>
+        </div>
+      </div>
+      <button class="btn-send" data-asset="usd">⟳ Перевод</button>
+    </div>
+
+    <!-- EUR -->
+    <div class="asset-card" data-asset="eur">
+      <div class="asset-left">
+        <div class="asset-icon eur">€</div>
+        <div class="asset-info">
+          <div class="asset-name">Euro</div>
+          <div class="asset-balance"><span id="eurBalance">100000</span> EUR</div>
+        </div>
+      </div>
+      <button class="btn-send" data-asset="eur">⟳ Перевод</button>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <i>⚡</i> Перевод по номеру счёта / телефона
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">⟳ Перевод</div>
+    <div class="modal-sub" id="modalSub">Отправка BTC</div>
+
+    <div class="modal-field">
+      <label>Номер получателя</label>
+      <input type="text" id="recipientInput" placeholder="+7 999 123 45 67 или адрес" autocomplete="off">
+    </div>
+
+    <div class="modal-field">
+      <label>Сумма</label>
+      <input type="number" id="amountInput" placeholder="0.00" min="0.0001" step="any" autocomplete="off">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelBtn">Отмена</button>
+      <button class="btn-confirm" id="confirmBtn">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast уведомление -->
+<div class="toast" id="toast"></div>
+
+<script>
+  (function() {
+    // ---------- Начальные балансы ----------
+    const balances = {
+      btc: 100000,
+      sol: 1000000,
+      usd: 1000000,
+      eur: 100000
+    };
+
+    // DOM-элементы
+    const balanceEls = {
+      btc: document.getElementById('btcBalance'),
+      sol: document.getElementById('solBalance'),
+      usd: document.getElementById('usdBalance'),
+      eur: document.getElementById('eurBalance')
+    };
+
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSub = document.getElementById('modalSub');
+    const recipientInput = document.getElementById('recipientInput');
+    const amountInput = document.getElementById('amountInput');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const toast = document.getElementById('toast');
+
+    let currentAsset = null; // 'btc', 'sol', 'usd', 'eur'
+
+    // ---------- Обновление UI балансов ----------
+    function updateUI() {
+      for (const [key, el] of Object.entries(balanceEls)) {
+        if (el) {
+          // форматируем с разделителями тысяч для читаемости
+          const val = balances[key];
+          const formatted = val.toLocaleString('en-US', { maximumFractionDigits: 8 });
+          el.textContent = formatted;
+        }
+      }
+    }
+
+    // ---------- Показ Toast ----------
+    let toastTimer = null;
+
+    function showToast(message, type = 'success') {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toast.classList.remove('show', 'success', 'error');
+      }
+      toast.textContent = message;
+      toast.className = 'toast';
+      toast.classList.add('show', type);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        toastTimer = null;
+      }, 3400);
+    }
+
+    // ---------- Валидация и перевод ----------
+    function handleSend() {
+      if (!currentAsset) return;
+
+      const recipient = recipientInput.value.trim();
+      const amountRaw = amountInput.value.trim();
+
+      if (!recipient) {
+        showToast('⚠️ Укажите номер получателя', 'error');
+        return;
+      }
+      if (recipient.length < 4) {
+        showToast('⚠️ Слишком короткий номер', 'error');
+        return;
+      }
+
+      const amount = parseFloat(amountRaw);
+      if (isNaN(amount) || amount <= 0) {
+        showToast('⚠️ Введите корректную сумму', 'error');
+        return;
+      }
+
+      // Проверка достаточности
+      const available = balances[currentAsset];
+      if (amount > available) {
+        showToast(`❌ Недостаточно средств. Доступно: ${available.toLocaleString()}`, 'error');
+        return;
+      }
+
+      // Совершаем перевод
+      balances[currentAsset] = parseFloat((available - amount).toFixed(10));
+      updateUI();
+
+      // Успех
+      const assetNames = { btc: 'BTC', sol: 'SOL', usd: 'USD', eur: 'EUR' };
+      const symbol = assetNames[currentAsset] || currentAsset.toUpperCase();
+      showToast(`✅ Переведено ${amount.toLocaleString()} ${symbol} → ${recipient}`, 'success');
+
+      // Закрываем модалку и очищаем поля
+      closeModal();
+    }
+
+    // ---------- Открыть модалку ----------
+    function openModal(asset) {
+      currentAsset = asset;
+      const names = {
+        btc: 'Bitcoin (BTC)',
+        sol: 'Solana (SOL)',
+        usd: 'Доллар (USD)',
+        eur: 'Евро (EUR)'
+      };
+      const symbols = {
+        btc: '₿',
+        sol: '◎',
+        usd: '$',
+        eur: '€'
+      };
+      modalTitle.textContent = `⟳ Перевод ${symbols[asset] || ''}`;
+      modalSub.textContent = `Отправка ${names[asset] || asset.toUpperCase()}`;
+      recipientInput.value = '';
+      amountInput.value = '';
+      recipientInput.focus();
+      modalOverlay.classList.add('active');
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('active');
+      currentAsset = null;
+    }
+
+    // ---------- События ----------
+    // Кнопки "Перевод" на карточках
+    document.querySelectorAll('.btn-send[data-asset]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const asset = btn.getAttribute('data-asset');
+        if (asset && balances.hasOwnProperty(asset)) {
+          openModal(asset);
+        } else {
+          showToast('⚠️ Ошибка: валюта не найдена', 'error');
+        }
+      });
+    });
+
+    // Закрытие модалки
+    cancelBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    // Подтверждение перевода
+    confirmBtn.addEventListener('click', handleSend);
+
+    // Обработка Enter в полях ввода
+    recipientInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        amountInput.focus();
+      }
+    });
+    amountInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        confirmBtn.click();
+      }
+    });
+
+    // Не даём ввести отрицательные значения в amount
+    amountInput.addEventListener('input', function() {
+      if (this.value.startsWith('-')) this.value = this.value.replace('-', '');
+      // убираем лишние нули в начале если не десятичная дробь
+      if (this.value.length > 1 && this.value[0] === '0' && this.value[1] !== '.') {
+        this.value = this.value.replace(/^0+/, '');
+        if (this.value === '') this.value = '0';
+      }
+    });
+
+    // ---------- Инициализация ----------
+    updateUI();
+
+    // Дополнительно: при загрузке показываем приветствие
+    setTimeout(() => {
+      showToast('💼 Кошелёк загружен. Балансы готовы', 'success');
+    }, 400);
+
+    // (опционально) тест: можно добавить горячие клавиши
+    console.log('💰 Кошелёк с балансами:', balances);
+  })();
+</script>
+</body>
+</html>
